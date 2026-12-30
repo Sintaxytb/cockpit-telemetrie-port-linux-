@@ -1545,6 +1545,7 @@ async function main(): Promise<void> {
   loadTheme();
   collectPage(); translatePage(); labelLangButtons();
   if (IS_LINUX) {
+    document.documentElement.dataset.app = "linux";
     for (const n of document.querySelectorAll<HTMLElement>("[data-os]")) n.hidden = n.dataset.os !== "linux";
     $("g-example").textContent = "…/StarCitizen/LIVE";
   }
