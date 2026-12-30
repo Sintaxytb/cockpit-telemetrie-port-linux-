@@ -77,8 +77,8 @@ jobs:
       - name: Programme
         working-directory: app/src-tauri
         run: |
-          cargo test --release
-          cargo build --release
+          cargo test --release --target x86_64-pc-windows-msvc
+          cargo build --release --target x86_64-pc-windows-msvc
       - name: Préparer le zip (exe et licences)
         shell: pwsh
         run: |
@@ -127,12 +127,12 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $exe = "target/x86_64-pc-windows-msvc/release/cockpit-telemetrie.exe"
           Push-Location app/src-tauri
-          cargo build --release
+          cargo build --release --target x86_64-pc-windows-msvc
           Copy-Item $exe "$env:RUNNER_TEMP/ancien.exe"
           $conf = Get-Content tauri.conf.json -Raw | ConvertFrom-Json
           $conf.version = "99.0.0"
           $conf | ConvertTo-Json -Depth 20 | Set-Content tauri.conf.json
-          cargo build --release
+          cargo build --release --target x86_64-pc-windows-msvc
           Copy-Item $exe "$env:RUNNER_TEMP/nouveau.exe"
           Pop-Location
           Copy-Item -Recurse paquet essai
