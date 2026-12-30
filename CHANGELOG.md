@@ -11,3 +11,4 @@
 - ✨(backend) update the Linux app automatically from this repository #1
 - 👷(backend) add a Linux build script and the install guide #1
 - 👷(ci) build, test and publish the Linux app #1
+- 📝(readme) show the Linux build status #1

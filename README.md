@@ -2,6 +2,8 @@
 
 **Français** · [English](README.en.md)
 
+[![Construire l'app Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml/badge.svg)](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml)
+
 Tableau de bord Windows et Linux qui affiche en direct les infos de ton vaisseau et de ton personnage dans Star Citizen.
 Un clic sur ses voyants commande le vaisseau, si tu l'autorises dans le jeu. L'app lit le service de télémétrie local du jeu, sur ton PC, et peut aussi s'afficher sur un téléphone ou une
 tablette du même réseau. Gratuit et non commercial.

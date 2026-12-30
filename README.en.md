@@ -2,6 +2,8 @@
 
 [Français](README.md) · **English**
 
+[![Construire l'app Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml/badge.svg)](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml)
+
 A Windows and Linux dashboard that shows live information about your ship and character in Star Citizen.
 Clicking its indicators controls the ship, if you allow it in the game. It reads the game's local telemetry service on your PC, and can also be displayed on a phone or tablet
 on the same network. Free and non-commercial. The app is available in English and French.
