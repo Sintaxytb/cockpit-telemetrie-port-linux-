@@ -4,4 +4,5 @@ app/dist/
 outils/
 Cockpit-telemetrie*.exe
 STARPIT-telemetrie*.exe
+STARPIT-telemetrie-*-linux-*
 app/src/public/licences.txt

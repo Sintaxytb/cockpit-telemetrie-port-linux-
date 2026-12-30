@@ -9,3 +9,4 @@
 - 🚸(frontend) show Linux firewall and path hints in the Linux app #1
 - 💄(frontend) fix the folder list and long paths in WebKitGTK #1
 - ✨(backend) update the Linux app automatically from this repository #1
+- 👷(backend) add a Linux build script and the install guide #1

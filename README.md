@@ -2,7 +2,7 @@
 
 **Français** · [English](README.en.md)
 
-Tableau de bord Windows qui affiche en direct les infos de ton vaisseau et de ton personnage dans Star Citizen.
+Tableau de bord Windows et Linux qui affiche en direct les infos de ton vaisseau et de ton personnage dans Star Citizen.
 Un clic sur ses voyants commande le vaisseau, si tu l'autorises dans le jeu. L'app lit le service de télémétrie local du jeu, sur ton PC, et peut aussi s'afficher sur un téléphone ou une
 tablette du même réseau. Gratuit et non commercial.
 
@@ -20,7 +20,7 @@ des commandes prévues par ce service. Elle ne déclenche jamais rien toute seul
 ## Démarrage rapide
 
 1. **Télécharge l'app** : le zip de la dernière [Release](https://github.com/akulafr/cockpit-telemetrie/releases/latest), extrais-le, lance l'exe.
-   Détails : [Obtenir l'exe](#2-obtenir-lexe).
+   Détails : [Obtenir l'exe](#2-obtenir-lexe). Sous Linux : [Installer sous Linux](#installer-sous-linux).
 2. **Relie l'app au jeu** : clique sur « Configurer le jeu automatiquement… », vérifie le dossier du jeu, puis **Appliquer**. Relance le jeu s'il tournait déjà.
    Dans le jeu, copie la phrase de passe (**Options > Comms, FOIP, VR & Head Tracking**) et colle-la dans l'app. Détails, et méthode à la main : [Activer la télémétrie dans le jeu](#1-activer-la-télémétrie-dans-le-jeu).
 3. **Pour l'afficher ailleurs** (facultatif), active **Partage** dans l'app du PC de jeu, puis :
@@ -213,6 +213,33 @@ du dossier.
 
 Windows SmartScreen peut avertir que l'exe n'est pas signé : « Informations complémentaires » >
 « Exécuter quand même ».
+
+### Installer sous Linux
+
+Le jeu tourne avec Wine ou Proton, et l'app est un vrai programme Linux (x86_64), à lancer à côté : elle se connecte au jeu à la même adresse.
+
+1. Installe WebKitGTK 4.1, s'il n'est pas déjà là : `libwebkit2gtk-4.1-0` (Debian, Ubuntu), `webkit2gtk4.1` (Fedora) ou `webkit2gtk-4.1` (Arch).
+2. Télécharge `STARPIT-telemetrie-v…-linux-x86_64.zip` sur la page [Releases du port Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/releases),
+   s'il y en a une, sinon compile l'app (ci-dessous). Il faut une glibc 2.39 ou plus récente (Ubuntu 24.04, Fedora 40, Debian 13, Arch…).
+3. Extrais-le dans ton dossier personnel et lance le programme. S'il n'est pas exécutable : `chmod +x STARPIT-telemetrie-v…-linux-x86_64`.
+
+**Compiler sur ton PC :** `./construire.sh`. S'il manque un outil, le script donne la commande à lancer (apt, dnf ou pacman) et n'installe rien
+lui-même. Le programme apparaît à la racine du dossier.
+
+**Dans le menu des applications :** renomme le programme sans numéro (ex. `~/Applications/STARPIT`), pour que son nom ne change pas aux mises à jour,
+puis crée `~/.local/share/applications/starpit.desktop` :
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=STARPIT télémétrie
+Exec=/home/TON_NOM/Applications/STARPIT
+Categories=Utility;Game;
+```
+
+**Fenêtre vide ou qui clignote** (surtout avec une carte NVIDIA) : lance l'app avec `WEBKIT_DISABLE_DMABUF_RENDERER=1` devant la commande.
+
+**Sous Wayland**, la position de la fenêtre n'est pas retenue : c'est le bureau qui place les fenêtres.
 
 ## 3. Utilisation
 
