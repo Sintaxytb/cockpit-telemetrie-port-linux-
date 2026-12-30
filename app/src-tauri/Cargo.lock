@@ -374,6 +374,7 @@ name = "cockpit-telemetrie"
 version = "1.0.2"
 dependencies = [
  "axum",
+ "gtk",
  "if-addrs",
  "log",
  "rand",

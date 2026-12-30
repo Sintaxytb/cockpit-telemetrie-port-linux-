@@ -142,9 +142,16 @@ async fn commands_list(client: tauri::State<'_, SharedGrpcClient>, frame: tauri:
 
 /// Position copiée par la commande de chat /showlocation. Le presse-papiers est lu une seule fois, au clic du joueur,
 /// et la page ne reçoit que les trois coordonnées : tout autre texte est ignoré, jamais transmis ni journalisé.
+#[cfg(windows)]
 #[tauri::command]
 fn position_read() -> position::Reading {
     position::read()
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+async fn position_read(app: tauri::AppHandle) -> position::Reading {
+    position::read(&app).await
 }
 
 /// Langue des messages d'erreur et du titre de la fenêtre ("fr" ou "en").
