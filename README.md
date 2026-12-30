@@ -354,6 +354,8 @@ le dossier `crates/` par le sien, puis reconstruis.
   coche « Set as a pre-release » : la mise à jour automatique ignore les préversions.
 - Pour essayer la mise à jour automatique : **Actions** > **Run workflow**, case « Essayer la mise à jour automatique »
   (`app/essai-maj.mjs`, avec une fausse page de Release).
+- **Linux** : `construire-linux.yml` compile et teste l'app à chaque envoi sur `main` et à chaque pull request, et joint
+  `STARPIT-telemetrie-vX.Y.Z-linux-x86_64.zip` à la Release. L'app Linux cherche ses mises à jour dans le dépôt du port (`LATEST`, dans `maj.rs`).
 
 ## Traductions (développeurs)
 
