@@ -10,8 +10,10 @@ fn decimal(token: &str) -> Option<f64> {
     token.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
+const MAX_LEN: usize = 256;
+
 pub fn parse(text: &str) -> Option<[f64; 3]> {
-    if text.len() > 256 {
+    if text.len() > MAX_LEN {
         return None;
     }
     let line = text.trim_matches(|c| matches!(c, ' ' | '\r' | '\n'));
@@ -32,8 +34,33 @@ pub enum Reading {
     Busy,
 }
 
+#[cfg(windows)]
 pub fn read() -> Reading {
-    match clipboard_text() {
+    reading(clipboard_text())
+}
+
+/// GTK ne se lit que sur le fil principal, et le texte arrive plus tard : l'autre app doit répondre. Celle qui ne répond
+/// pas à temps (jeu figé) est traitée comme un presse-papiers occupé.
+#[cfg(target_os = "linux")]
+pub async fn read(app: &tauri::AppHandle) -> Reading {
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    let ask = move || {
+        gtk::Clipboard::get(&gtk::gdk::SELECTION_CLIPBOARD).request_text(move |_, text| {
+            // Un texte trop long pour être une position n'est même pas copié.
+            let _ = tx.send(text.filter(|t| t.len() <= MAX_LEN).map(str::to_owned));
+        });
+    };
+    if app.run_on_main_thread(ask).is_err() {
+        return Reading::Busy;
+    }
+    match tokio::time::timeout(std::time::Duration::from_secs(2), rx).await {
+        Ok(Ok(text)) => reading(Ok(text)),
+        _ => Reading::Busy,
+    }
+}
+
+fn reading(clipboard: Result<Option<String>, ()>) -> Reading {
+    match clipboard {
         Err(()) => Reading::Busy,
         Ok(text) => match text.as_deref().and_then(parse) {
             Some(metres) => Reading::Ok { metres },
@@ -77,11 +104,6 @@ fn clipboard_text() -> Result<Option<String>, ()> {
         let _ = GlobalUnlock(memory);
         Ok(text)
     }
-}
-
-#[cfg(not(windows))]
-fn clipboard_text() -> Result<Option<String>, ()> {
-    Ok(None)
 }
 
 #[cfg(test)]

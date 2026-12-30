@@ -397,7 +397,7 @@ body[data-conn="off"] .scroll, body[data-conn="wait"] .scroll { opacity: 0.35; }
 
 /* ── Écran de connexion */
 .overlay { position: fixed; z-index: 45; inset: 0; background: rgba(2, 6, 10, 0.8); display: grid; place-items: center; backdrop-filter: blur(3px); }
-.card { width: min(520px, 92vw); max-height: 98vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line2); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px;
+.card { width: min(520px, 92vw); max-height: 98vh; overflow: hidden auto; background: var(--card); border: 1px solid var(--line2); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px;
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
 .card h1 { margin: 0; color: var(--cyan); letter-spacing: 0.14em; text-transform: uppercase; font-size: 24px; }
 .hint.unoff { color: var(--unoff); font-size: 13px; }
@@ -440,8 +440,12 @@ input[type="checkbox"] { width: auto; accent-color: var(--cyan); }
 /* ── Configuration du jeu */
 .card.wide { width: min(640px, 94vw); }
 select { font-family: var(--font); font-size: 16px; background: var(--field); color: var(--txt); border: 1px solid var(--line2); padding: 8px 10px; width: 100%; min-width: 0; }
+/* WebKitGTK (Linux) dessine sa propre liste grise, sans tenir compte du fond : on la dessine nous-mêmes. */
+[data-app="linux"] select { appearance: none; padding-right: 30px; text-overflow: ellipsis;
+  background: linear-gradient(45deg, transparent 50%, var(--cyan) 50%) calc(100% - 17px) 50% / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--cyan) 50%) calc(100% - 11px) 50% / 6px 6px no-repeat, var(--field); }
 label.check small { color: var(--n1); font-size: 13px; }
-.gstate { font-size: 14px; color: var(--dim); line-height: 1.5; user-select: text; }
+.gstate { overflow-wrap: anywhere; font-size: 14px; color: var(--dim); line-height: 1.5; user-select: text; }
 .gstate b { color: var(--txt); font-weight: 600; }
 .gstate .warn { color: var(--amber); }
 .gstate .good { color: var(--green); }

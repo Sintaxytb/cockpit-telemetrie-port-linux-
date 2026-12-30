@@ -123,8 +123,10 @@
           <p class="hint">Scanne le QR code avec le téléphone. S'il ne répond pas, clique sur une autre adresse&nbsp;:</p>
           <div id="sh-urls" class="urls"></div>
           <p id="sh-lan" class="hint"></p>
-          <p class="hint unoff">Au premier partage, Windows demande d'autoriser l'app dans le pare-feu :
+          <p class="hint unoff" data-os="windows">Au premier partage, Windows demande d'autoriser l'app dans le pare-feu :
             coche « Réseaux privés ».</p>
+          <p class="hint unoff" data-os="linux" hidden>Si un pare-feu est actif (ufw, firewalld…), autorise le port ci-dessus en TCP, et le port 8420 en UDP
+            pour que les autres PC trouvent celui-ci.</p>
         </div>
       </div>
       <div class="row"><button type="button" id="sh-close">Fermer</button></div>
@@ -135,7 +137,8 @@
     <div class="card">
       <h1>Afficher aussi sur un autre écran ?</h1>
       <p class="hint">L'app peut partager ce tableau de bord avec ton téléphone, ta tablette ou un autre PC de ton réseau local. Un code est demandé, et rien ne peut être envoyé au jeu.</p>
-      <p class="hint">Si tu actives le partage, Windows peut demander d'autoriser l'app dans le pare-feu&nbsp;: coche « Réseaux privés ». Ton choix est retenu et se change à tout moment avec le bouton « Partage », en haut.</p>
+      <p class="hint" data-os="linux" hidden>Si tu actives le partage et qu'un pare-feu est actif (ufw, firewalld…), autorise le port 8420 en TCP et en UDP. Ton choix est retenu et se change à tout moment avec le bouton « Partage », en haut.</p>
+      <p class="hint" data-os="windows">Si tu actives le partage, Windows peut demander d'autoriser l'app dans le pare-feu&nbsp;: coche « Réseaux privés ». Ton choix est retenu et se change à tout moment avec le bouton « Partage », en haut.</p>
       <p class="hint unoff">La licence du SDK demande de garder la télémétrie sur ton appareil et tes périphériques
         locaux ; ce relais n'est pas un mode prévu par la documentation. À utiliser chez toi, en connaissance de cause.
         La page n'est pas chiffrée : le code d'accès empêche seulement les autres appareils du réseau de la lire.</p>
@@ -148,7 +151,7 @@
     <div class="card wide">
       <h1>Configuration du jeu</h1>
       <p class="hint">L'app modifie le fichier <code>user.cfg</code> du dossier du jeu (celui qui contient
-        <code>Data.p4k</code>, par exemple <code>…\StarCitizen\LIVE</code>). Seules les lignes de télémétrie sont
+        <code>Data.p4k</code>, par exemple <code id="g-example">…\StarCitizen\LIVE</code>). Seules les lignes de télémétrie sont
         touchées ; une copie <code>user.cfg.bak</code> est faite avant la première modification.</p>
       <label>Dossier du jeu
         <span class="pw"><select id="g-dir"></select>

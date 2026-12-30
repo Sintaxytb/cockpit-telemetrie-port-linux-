@@ -2,7 +2,9 @@
 
 [Français](README.md) · **English**
 
-A Windows dashboard that shows live information about your ship and character in Star Citizen.
+[![Construire l'app Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml/badge.svg)](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml)
+
+A Windows and Linux dashboard that shows live information about your ship and character in Star Citizen.
 Clicking its indicators controls the ship, if you allow it in the game. It reads the game's local telemetry service on your PC, and can also be displayed on a phone or tablet
 on the same network. Free and non-commercial. The app is available in English and French.
 
@@ -20,7 +22,7 @@ commands provided by this service. It never triggers anything by itself.
 ## Quick start
 
 1. **Download the app**: the zip from the latest [Release](https://github.com/akulafr/cockpit-telemetrie/releases/latest), extract it, start the exe.
-   Details: [Get the exe](#2-get-the-exe).
+   Details: [Get the exe](#2-get-the-exe). On Linux: [Install on Linux](#install-on-linux).
 2. **Connect the app to the game**: click "Set up the game automatically…", check the game folder, then **Apply**. Restart the game if it was already running.
    In the game, copy the passphrase (**Options > Comms, FOIP, VR & Head Tracking**) and paste it in the app. Details, and how to do it by hand: [Enable telemetry in the game](#1-enable-telemetry-in-the-game).
 3. **To show it elsewhere** (optional), turn on **Share** in the app on the gaming PC, then:
@@ -166,6 +168,10 @@ Only these lines are changed, and the original is copied to `user.cfg.bak` befor
 `user.cfg` when it starts: restart it if it is already running. If Windows refuses to write (game installed in
 `Program Files`), start the app once with "Run as administrator" to apply.
 
+**On Linux**, the app looks for the game in the prefixes of LUG Helper, Wine, Lutris, Steam (Proton), Heroic, Bottles and Faugus, in `~/Games`,
+and on mounted drives (`/mnt`, `/media`, `/run/media`). If it is installed elsewhere, pick it with **Browse…**, for example
+`~/Games/star-citizen/drive_c/Program Files/Roberts Space Industries/StarCitizen/LIVE`.
+
 **By hand:** add this line to the `user.cfg` file in the game's installation folder (create it if it does not exist):
 
 ```
@@ -190,6 +196,8 @@ The window title shows the current version (e.g. "STARPIT Telemetry v1.0.2").
 Offline, or if GitHub does not respond, it starts normally and tries again next time.
 To turn this off: on the connection screen, untick "Update the app automatically at launch". The app must be in a
 folder you can write to (Desktop, Documents, etc.), not in `Program Files`.
+On Linux, the app follows the Releases of the [Linux port](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/releases) in the same way; keep it in
+your home folder, not in `/usr` or `/opt`.
 
 **Name of the exe**: the exe you download carries its version, e.g. `STARPIT-telemetrie-v1.0.2.exe`. At each automatic
 update the number follows the new version: a shortcut to the old name has to be redone, and Windows may ask again for firewall
@@ -207,6 +215,33 @@ of the folder.
 
 Windows SmartScreen may warn that the exe is not signed: "More info" > "Run anyway".
 
+### Install on Linux
+
+The game runs under Wine or Proton, and the app is a native Linux program (x86_64) that you start next to it: it connects to the game at the same address.
+
+1. Install WebKitGTK 4.1 if it is not there yet: `libwebkit2gtk-4.1-0` (Debian, Ubuntu), `webkit2gtk4.1` (Fedora) or `webkit2gtk-4.1` (Arch).
+2. Download `STARPIT-telemetrie-v…-linux-x86_64.zip` from the [Linux port Releases](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/releases),
+   if there is one, otherwise build the app (below). It needs glibc 2.39 or later (Ubuntu 24.04, Fedora 40, Debian 13, Arch…).
+3. Extract it in your home folder and start the program. If it is not executable: `chmod +x STARPIT-telemetrie-v…-linux-x86_64`.
+
+**Build it on your PC:** `./construire.sh` (in French). If a tool is missing, the script prints the command to run (apt, dnf or pacman) and installs nothing
+itself. The program appears at the root of the folder.
+
+**In the applications menu:** rename the program without a number (e.g. `~/Applications/STARPIT`), so that updates do not change its name,
+then create `~/.local/share/applications/starpit.desktop`:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=STARPIT Telemetry
+Exec=/home/YOUR_NAME/Applications/STARPIT
+Categories=Utility;Game;
+```
+
+**Empty or flickering window** (mostly with NVIDIA cards): start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1` in front of the command.
+
+**On Wayland**, the window position is not remembered: the desktop places the windows.
+
 ## 3. Using the app
 
 - The first time you connect, paste the passphrase. With "Remember", the app then reconnects by itself,
@@ -222,7 +257,7 @@ Windows SmartScreen may warn that the exe is not signed: "More info" > "Run anyw
   without the exact variant (“Anvil HM6” for Ballista, Centurion, Spartan and Auxilia).
   For speed, hull and the rest, see [Ground vehicles](#ground-vehicles).
 - **Ship / Nav / Char / Map**: hide or show a panel by hand (takes priority over Auto). The map takes the freed space.
-- **Language**: English or French. The app follows the Windows language (the phone's language on the shared page): French if it is
+- **Language**: English or French. The app follows the system language (the phone's language on the shared page): French if it is
   French, English otherwise. The **Options** menu (gear) switches language, and the choice is remembered separately on each device.
   Location names and texts sent by the game (missions, seats) stay in the game's language.
 - **Demo mode** (connection screen): fictional data, to see the interface without the game.
@@ -240,6 +275,8 @@ To change it: click **Share** in the top bar, then "Share on the local network".
   Otherwise, open the address shown (e.g. `http://192.168.1.20:8420`) and type the **6-digit access code**.
 - On iPhone: Share > "Add to Home Screen" to use it full screen like an app.
 - The first time you share, Windows asks you to allow the app through the firewall: tick **Private networks**.
+  On Linux, if a firewall is active, allow the sharing port (8420) in TCP, and 8420 in UDP for the search from another PC:
+  for example `sudo ufw allow 8420`.
 - If the QR code does not respond, click another address in the list (VPN or virtual network adapter).
 - After 8 wrong codes, a device is blocked for one minute.
 - **New** changes the code: devices already connected will have to enter the new one.
@@ -273,7 +310,7 @@ If the code was changed with **New**, it asks for the code again.
 
 **Good to know:**
 - Nothing to set in the game, and no passphrase to copy to the second PC.
-- While sharing is on, the gaming PC gives its Windows name to devices on the network that look for it, never the code or the telemetry.
+- While sharing is on, the gaming PC gives its name (Windows or Linux) to devices on the network that look for it, never the code or the telemetry.
   With sharing off, it does not answer.
 
 **Please note:** the SDK license asks you to keep telemetry on the player's device and its local
@@ -287,7 +324,7 @@ no action is possible over the network.
 ## Your data
 
 Everything stays on your PC. Settings, passphrase (if "Remember" is ticked) and sharing code are stored
-in plain text in the app's Windows profile. The only Internet connections, all to GitHub, are the map data and the
+in plain text in the app's profile (Windows: `%LOCALAPPDATA%`; Linux: `~/.local/share/fr.perso.cockpit-telemetrie`). The only Internet connections, all to GitHub, are the map data and the
 update check at launch (which can be turned off). The app sends nothing about you; like any website, GitHub sees your IP address.
 
 ## License

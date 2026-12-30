@@ -2,7 +2,9 @@
 
 **Français** · [English](README.en.md)
 
-Tableau de bord Windows qui affiche en direct les infos de ton vaisseau et de ton personnage dans Star Citizen.
+[![Construire l'app Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml/badge.svg)](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/actions/workflows/construire-linux.yml)
+
+Tableau de bord Windows et Linux qui affiche en direct les infos de ton vaisseau et de ton personnage dans Star Citizen.
 Un clic sur ses voyants commande le vaisseau, si tu l'autorises dans le jeu. L'app lit le service de télémétrie local du jeu, sur ton PC, et peut aussi s'afficher sur un téléphone ou une
 tablette du même réseau. Gratuit et non commercial.
 
@@ -20,7 +22,7 @@ des commandes prévues par ce service. Elle ne déclenche jamais rien toute seul
 ## Démarrage rapide
 
 1. **Télécharge l'app** : le zip de la dernière [Release](https://github.com/akulafr/cockpit-telemetrie/releases/latest), extrais-le, lance l'exe.
-   Détails : [Obtenir l'exe](#2-obtenir-lexe).
+   Détails : [Obtenir l'exe](#2-obtenir-lexe). Sous Linux : [Installer sous Linux](#installer-sous-linux).
 2. **Relie l'app au jeu** : clique sur « Configurer le jeu automatiquement… », vérifie le dossier du jeu, puis **Appliquer**. Relance le jeu s'il tournait déjà.
    Dans le jeu, copie la phrase de passe (**Options > Comms, FOIP, VR & Head Tracking**) et colle-la dans l'app. Détails, et méthode à la main : [Activer la télémétrie dans le jeu](#1-activer-la-télémétrie-dans-le-jeu).
 3. **Pour l'afficher ailleurs** (facultatif), active **Partage** dans l'app du PC de jeu, puis :
@@ -166,6 +168,10 @@ Seules ces lignes sont modifiées, et l'original est copié dans `user.cfg.bak` 
 `user.cfg` à son lancement : relance-le s'il tourne déjà. Si Windows refuse l'écriture (jeu installé dans
 `Program Files`), lance l'app une fois avec « Exécuter en tant qu'administrateur » pour appliquer.
 
+**Sous Linux**, l'app cherche le jeu dans les préfixes de LUG Helper, Wine, Lutris, Steam (Proton), Heroic, Bottles et Faugus, dans `~/Games`,
+et sur les disques montés (`/mnt`, `/media`, `/run/media`). Installé ailleurs, choisis-le avec **Parcourir…** : par exemple
+`~/Games/star-citizen/drive_c/Program Files/Roberts Space Industries/StarCitizen/LIVE`.
+
 **À la main :** ajoute ces lignes dans le fichier `user.cfg` du dossier d'installation du jeu (crée-le s'il n'existe pas) :
 
 ```
@@ -190,6 +196,8 @@ Le titre de la fenêtre indique la version en cours (ex. « STARPIT télémétri
 Hors ligne, ou si GitHub ne répond pas, elle se lance normalement et réessaie la fois suivante.
 Pour désactiver : écran de connexion, décoche « Mettre l'app à jour automatiquement au lancement ». L'app doit être dans un
 dossier où tu peux écrire (Bureau, Documents, etc.), pas dans `Program Files`.
+Sous Linux, l'app suit de la même façon les Releases du [port Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/releases) ; range-la dans
+ton dossier personnel, pas dans `/usr` ou `/opt`.
 
 **Nom de l'exe** : l'exe téléchargé porte sa version, ex. `STARPIT-telemetrie-v1.0.2.exe`. À chaque mise à jour
 automatique, le numéro suit la nouvelle version : un raccourci vers l'ancien nom est à refaire, et Windows peut redemander l'autorisation
@@ -208,6 +216,33 @@ du dossier.
 Windows SmartScreen peut avertir que l'exe n'est pas signé : « Informations complémentaires » >
 « Exécuter quand même ».
 
+### Installer sous Linux
+
+Le jeu tourne avec Wine ou Proton, et l'app est un vrai programme Linux (x86_64), à lancer à côté : elle se connecte au jeu à la même adresse.
+
+1. Installe WebKitGTK 4.1, s'il n'est pas déjà là : `libwebkit2gtk-4.1-0` (Debian, Ubuntu), `webkit2gtk4.1` (Fedora) ou `webkit2gtk-4.1` (Arch).
+2. Télécharge `STARPIT-telemetrie-v…-linux-x86_64.zip` sur la page [Releases du port Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/releases),
+   s'il y en a une, sinon compile l'app (ci-dessous). Il faut une glibc 2.39 ou plus récente (Ubuntu 24.04, Fedora 40, Debian 13, Arch…).
+3. Extrais-le dans ton dossier personnel et lance le programme. S'il n'est pas exécutable : `chmod +x STARPIT-telemetrie-v…-linux-x86_64`.
+
+**Compiler sur ton PC :** `./construire.sh`. S'il manque un outil, le script donne la commande à lancer (apt, dnf ou pacman) et n'installe rien
+lui-même. Le programme apparaît à la racine du dossier.
+
+**Dans le menu des applications :** renomme le programme sans numéro (ex. `~/Applications/STARPIT`), pour que son nom ne change pas aux mises à jour,
+puis crée `~/.local/share/applications/starpit.desktop` :
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=STARPIT télémétrie
+Exec=/home/TON_NOM/Applications/STARPIT
+Categories=Utility;Game;
+```
+
+**Fenêtre vide ou qui clignote** (surtout avec une carte NVIDIA) : lance l'app avec `WEBKIT_DISABLE_DMABUF_RENDERER=1` devant la commande.
+
+**Sous Wayland**, la position de la fenêtre n'est pas retenue : c'est le bureau qui place les fenêtres.
+
 ## 3. Utilisation
 
 - À la première connexion, colle la phrase de passe. Avec « Se souvenir », l'app se reconnecte seule ensuite,
@@ -223,7 +258,7 @@ Windows SmartScreen peut avertir que l'exe n'est pas signé : « Informations co
   sans la variante exacte (« Anvil HM6 » pour Ballista, Centurion, Spartan et Auxilia).
   Pour la vitesse, la coque et le reste, voir [Véhicules terrestres](#véhicules-terrestres).
 - **Vaisseau / Nav / Perso / Carte** : masquer ou afficher un panneau à la main (prioritaire sur Auto). La carte prend la place libérée.
-- **Langue** : français ou anglais. L'app suit la langue de Windows (celle du téléphone sur la page partagée) : français si elle est en
+- **Langue** : français ou anglais. L'app suit la langue du système (celle du téléphone sur la page partagée) : français si elle est en
   français, anglais sinon. Le menu **Options** (engrenage) change de langue et le choix est mémorisé, séparément sur chaque appareil.
   Les noms de lieux et les textes envoyés par le jeu (missions, sièges) restent dans la langue du jeu.
 - **Mode démo** (écran de connexion) : données fictives, pour voir l'interface sans le jeu.
@@ -241,6 +276,8 @@ Pour le changer : bouton **Partage** dans la barre du haut, puis « Partager sur
   Sinon, ouvre l'adresse affichée (ex. `http://192.168.1.20:8420`) et tape le **code d'accès à 6 chiffres**.
 - Sur iPhone : Partager > « Sur l'écran d'accueil » pour l'avoir en plein écran comme une app.
 - Au premier partage, Windows demande d'autoriser l'app dans le pare-feu : coche **Réseaux privés**.
+  Sous Linux, si un pare-feu est actif, autorise le port du partage (8420) en TCP, et 8420 en UDP pour la recherche depuis un autre PC :
+  par exemple `sudo ufw allow 8420`.
 - Si le QR code ne répond pas, clique sur une autre adresse de la liste (VPN ou carte réseau virtuelle).
 - Après 8 codes faux, un appareil est bloqué une minute.
 - **Nouveau** change le code : les appareils déjà connectés devront saisir le nouveau.
@@ -274,7 +311,7 @@ Si le code a été changé avec **Nouveau**, il redemande le code.
 
 **Bon à savoir :**
 - Rien à régler dans le jeu, et pas de phrase de passe à recopier sur le second PC.
-- Quand le partage est actif, le PC de jeu donne son nom Windows aux appareils du réseau qui le cherchent, jamais le code ni la télémétrie.
+- Quand le partage est actif, le PC de jeu donne son nom (Windows ou Linux) aux appareils du réseau qui le cherchent, jamais le code ni la télémétrie.
   Partage désactivé, il ne répond pas.
 
 **À savoir :** la licence du SDK demande de garder la télémétrie sur l'appareil du joueur et ses
@@ -288,7 +325,7 @@ aucune action n'est possible par le réseau.
 ## Tes données
 
 Tout reste sur ton PC. Réglages, phrase de passe (si « Se souvenir » est coché) et code de partage sont gardés
-en clair dans le profil Windows de l'app. Seules connexions Internet, toutes vers GitHub : les données de la carte et la
+en clair dans le profil de l'app (Windows : `%LOCALAPPDATA%` ; Linux : `~/.local/share/fr.perso.cockpit-telemetrie`). Seules connexions Internet, toutes vers GitHub : les données de la carte et la
 recherche de mise à jour au lancement (désactivable). L'app n'y envoie rien sur toi ; comme tout site, GitHub voit ton adresse IP.
 
 ## Licence
@@ -317,8 +354,10 @@ le dossier `crates/` par le sien, puis reconstruis.
   Exception : la première Release après la 1.0.1 reçoit aussi `Cockpit-telemetrie.zip`, le nom que cherchent la 1.0.0 et la 1.0.1.
 - **Publier une Release l'envoie à tous les utilisateurs** à leur prochain lancement, dès que le zip est joint. Pour un essai,
   coche « Set as a pre-release » : la mise à jour automatique ignore les préversions.
-- Pour essayer la mise à jour automatique sous Windows : **Actions** > **Run workflow**, case « Essayer la mise à jour automatique »
+- Pour essayer la mise à jour automatique : **Actions** > **Run workflow**, case « Essayer la mise à jour automatique »
   (`app/essai-maj.mjs`, avec une fausse page de Release).
+- **Linux** : `construire-linux.yml` compile et teste l'app à chaque envoi sur `main` et à chaque pull request, et joint
+  `STARPIT-telemetrie-vX.Y.Z-linux-x86_64.zip` à la Release. L'app Linux cherche ses mises à jour dans le dépôt du port (`LATEST`, dans `maj.rs`).
 
 ## Traductions (développeurs)
 

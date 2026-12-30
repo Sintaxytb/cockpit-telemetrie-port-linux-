@@ -1,6 +1,6 @@
 // Voyants cliquables : un clic envoie au jeu la commande du voyant.
 //
-// Règles : actif sauf si le joueur le décoche dans les Options, app Windows seulement (jamais par le partage),
+// Règles : actif sauf si le joueur le décoche dans les Options, app seulement (jamais par le partage),
 // un envoi par geste, aucun nouvel essai. Le sens est fixé à l'appui et l'état affiché vient toujours du jeu. Rien ici
 // n'envoie de commande depuis une trame. Un clic sans effet dit pourquoi.
 
@@ -190,7 +190,7 @@ async function setOn(v: boolean): Promise<void> {
   draw();
 }
 
-/** `call` : null hors de l'app Windows, où rien de tout cela n'existe. */
+/** `call` : null hors de l'app, où rien de tout cela n'existe. */
 export function setupCommandes(call: Invoke | null, from: () => Source): void {
   if (!call) return;
   invoke = call; source = from;

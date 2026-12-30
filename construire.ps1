@@ -76,7 +76,7 @@ if ($LASTEXITCODE -ne 0) { throw "La construction de l'interface a échoué" }
 
 Titre "Programme (Rust) : 5 à 10 min la première fois"
 Set-Location (Join-Path $Racine "app\src-tauri")
-cargo build --release
+cargo build --release --target x86_64-pc-windows-msvc
 if ($LASTEXITCODE -ne 0) { throw "La compilation Rust a échoué" }
 
 $exe = Join-Path $Racine "app\src-tauri\target\x86_64-pc-windows-msvc\release\cockpit-telemetrie.exe"

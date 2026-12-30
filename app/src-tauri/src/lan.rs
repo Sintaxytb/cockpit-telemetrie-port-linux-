@@ -50,7 +50,10 @@ fn is_local(ip: IpAddr) -> bool {
 }
 
 pub fn computer_name() -> String {
-    ["COMPUTERNAME", "HOSTNAME"].iter().find_map(|k| std::env::var(k).ok()).filter(|n| !n.is_empty()).unwrap_or_else(|| "PC".into())
+    // Sous Linux, HOSTNAME n'existe que dans le shell : une app lancée depuis le bureau ne le voit pas.
+    let kernel = || std::fs::read_to_string("/proc/sys/kernel/hostname").ok().filter(|_| cfg!(target_os = "linux"));
+    let name = std::env::var("COMPUTERNAME").ok().or_else(kernel).or_else(|| std::env::var("HOSTNAME").ok());
+    name.map(|n| n.trim().to_owned()).filter(|n| !n.is_empty()).unwrap_or_else(|| "PC".into())
 }
 
 /// Répond aux recherches, sans fin : la tâche s'arrête quand on abandonne ce futur.
@@ -213,6 +216,13 @@ mod tests {
         task.abort();
         let _ = task.await;
         assert!(ask(Ipv4Addr::LOCALHOST, vec![target]).await.is_empty());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_pc_gives_its_own_name() {
+        let expected = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap();
+        assert_eq!(computer_name(), expected.trim());
     }
 
     #[test]
