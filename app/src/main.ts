@@ -28,6 +28,8 @@ import { collectPage, lang, locale, percent, say, sayRaw, setLang, t, translateP
 // ───────────────────────── Pont natif (Tauri) ─────────────────────────
 
 const IS_TAURI = "__TAURI_INTERNALS__" in window;
+/** App Linux. Un téléphone Android dit aussi « Linux », mais il n'a que la page partagée. */
+const IS_LINUX = IS_TAURI && /\bLinux\b/.test(navigator.userAgent);
 type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 type Listen = <T>(ev: string, cb: (e: { payload: T }) => void) => Promise<() => void>;
 let invoke: Invoke = async () => { throw new Error("Pas d'app native"); };
@@ -1015,7 +1017,7 @@ function setupView(): void {
 
 // ───────────────────────── Relais réseau local ─────────────────────────
 // Deux côtés :
-//  - sur le PC (app Windows) : la fenêtre « Partage » démarre le relais natif (Rust, module relay.rs) ;
+//  - sur le PC (app Windows ou Linux) : la fenêtre « Partage » démarre le relais natif (Rust, module relay.rs) ;
 //  - sur un téléphone ou une tablette : la page est servie par ce relais et lit /api/v1/frame avec le code ;
 //  - sur un second PC : l'app trouve le relais sur le réseau (lan.rs) et le lit de la même façon, voir `remote`.
 // Toute l'API passe par relayFetch(), qui ajoute le code d'accès : une future version cliquable
@@ -1542,6 +1544,10 @@ function switchLang(): void {
 async function main(): Promise<void> {
   loadTheme();
   collectPage(); translatePage(); labelLangButtons();
+  if (IS_LINUX) {
+    for (const n of document.querySelectorAll<HTMLElement>("[data-os]")) n.hidden = n.dataset.os !== "linux";
+    $("g-example").textContent = "…/StarCitizen/LIVE";
+  }
   for (const b of document.querySelectorAll("[data-lang-switch]")) b.addEventListener("click", switchLang);
   buildPanels();
   setupView(); setupJournal(); setupServeur();

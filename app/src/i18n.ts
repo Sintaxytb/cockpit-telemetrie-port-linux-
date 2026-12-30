@@ -10,7 +10,7 @@ export type Key = keyof typeof EN;
 const LANG_KEY = "cockpit.lang";
 const dict: Record<string, string | undefined> = EN;
 
-/** Choix mémorisé, sinon langue de Windows (ou du téléphone) : français si elle est en français, anglais sinon. */
+/** Choix mémorisé, sinon langue du système (ou du téléphone) : français si elle est en français, anglais sinon. */
 function initialLang(): Lang {
   try {
     const saved = localStorage.getItem(LANG_KEY);

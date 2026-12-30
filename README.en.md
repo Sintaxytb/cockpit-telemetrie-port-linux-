@@ -226,7 +226,7 @@ Windows SmartScreen may warn that the exe is not signed: "More info" > "Run anyw
   without the exact variant (“Anvil HM6” for Ballista, Centurion, Spartan and Auxilia).
   For speed, hull and the rest, see [Ground vehicles](#ground-vehicles).
 - **Ship / Nav / Char / Map**: hide or show a panel by hand (takes priority over Auto). The map takes the freed space.
-- **Language**: English or French. The app follows the Windows language (the phone's language on the shared page): French if it is
+- **Language**: English or French. The app follows the system language (the phone's language on the shared page): French if it is
   French, English otherwise. The **Options** menu (gear) switches language, and the choice is remembered separately on each device.
   Location names and texts sent by the game (missions, seats) stay in the game's language.
 - **Demo mode** (connection screen): fictional data, to see the interface without the game.
@@ -244,6 +244,8 @@ To change it: click **Share** in the top bar, then "Share on the local network".
   Otherwise, open the address shown (e.g. `http://192.168.1.20:8420`) and type the **6-digit access code**.
 - On iPhone: Share > "Add to Home Screen" to use it full screen like an app.
 - The first time you share, Windows asks you to allow the app through the firewall: tick **Private networks**.
+  On Linux, if a firewall is active, allow the sharing port (8420) in TCP, and 8420 in UDP for the search from another PC:
+  for example `sudo ufw allow 8420`.
 - If the QR code does not respond, click another address in the list (VPN or virtual network adapter).
 - After 8 wrong codes, a device is blocked for one minute.
 - **New** changes the code: devices already connected will have to enter the new one.
@@ -291,7 +293,7 @@ no action is possible over the network.
 ## Your data
 
 Everything stays on your PC. Settings, passphrase (if "Remember" is ticked) and sharing code are stored
-in plain text in the app's Windows profile. The only Internet connections, all to GitHub, are the map data and the
+in plain text in the app's profile (Windows: `%LOCALAPPDATA%`; Linux: `~/.local/share/fr.perso.cockpit-telemetrie`). The only Internet connections, all to GitHub, are the map data and the
 update check at launch (which can be turned off). The app sends nothing about you; like any website, GitHub sees your IP address.
 
 ## License

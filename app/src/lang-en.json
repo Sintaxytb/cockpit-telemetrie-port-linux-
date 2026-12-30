@@ -44,6 +44,8 @@
   "Code d'accès": "Access code",
   "Nouveau": "New",
   "Scanne le QR code avec le téléphone. S'il ne répond pas, clique sur une autre adresse :": "Scan the QR code with your phone. If it does not respond, click another address:",
+  "Si un pare-feu est actif (ufw, firewalld…), autorise le port ci-dessus en TCP, et le port 8420 en UDP pour que les autres PC trouvent celui-ci.": "If a firewall is active (ufw, firewalld…), allow the port above in TCP, and port 8420 in UDP so that other PCs can find this one.",
+  "Si tu actives le partage et qu'un pare-feu est actif (ufw, firewalld…), autorise le port 8420 en TCP et en UDP. Ton choix est retenu et se change à tout moment avec le bouton « Partage », en haut.": "If you turn on sharing and a firewall is active (ufw, firewalld…), allow port 8420 in TCP and UDP. Your choice is remembered, and you can change it at any time with the “Share” button at the top.",
   "Au premier partage, Windows demande d'autoriser l'app dans le pare-feu : coche « Réseaux privés ».": "The first time you share, Windows asks you to allow the app through the firewall: tick \"Private networks\".",
   "Fermer": "Close",
   "Configuration du jeu": "Game setup",

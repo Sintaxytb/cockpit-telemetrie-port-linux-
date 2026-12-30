@@ -24,7 +24,7 @@ export function drawOptions(): void {
     `<label>${t(l)} <span class="pw"><input type="number" min="0" max="100" data-seuil="${k}" value="${seuils[k]}" />%</span></label>`).join("");
 }
 
-/** `openRepo` : dans l'app Windows, le programme natif ouvre le navigateur ; null ailleurs, le lien suffit. */
+/** `openRepo` : dans l'app, le programme natif ouvre le navigateur ; null ailleurs, le lien suffit. */
 export function setupOptions(switchLang: () => void, repaint: () => void, openRepo: () => (() => void) | null): void {
   const b = $("btn-options");
   b.innerHTML = icon("gear");

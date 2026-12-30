@@ -227,7 +227,7 @@ Windows SmartScreen peut avertir que l'exe n'est pas signé : « Informations co
   sans la variante exacte (« Anvil HM6 » pour Ballista, Centurion, Spartan et Auxilia).
   Pour la vitesse, la coque et le reste, voir [Véhicules terrestres](#véhicules-terrestres).
 - **Vaisseau / Nav / Perso / Carte** : masquer ou afficher un panneau à la main (prioritaire sur Auto). La carte prend la place libérée.
-- **Langue** : français ou anglais. L'app suit la langue de Windows (celle du téléphone sur la page partagée) : français si elle est en
+- **Langue** : français ou anglais. L'app suit la langue du système (celle du téléphone sur la page partagée) : français si elle est en
   français, anglais sinon. Le menu **Options** (engrenage) change de langue et le choix est mémorisé, séparément sur chaque appareil.
   Les noms de lieux et les textes envoyés par le jeu (missions, sièges) restent dans la langue du jeu.
 - **Mode démo** (écran de connexion) : données fictives, pour voir l'interface sans le jeu.
@@ -245,6 +245,8 @@ Pour le changer : bouton **Partage** dans la barre du haut, puis « Partager sur
   Sinon, ouvre l'adresse affichée (ex. `http://192.168.1.20:8420`) et tape le **code d'accès à 6 chiffres**.
 - Sur iPhone : Partager > « Sur l'écran d'accueil » pour l'avoir en plein écran comme une app.
 - Au premier partage, Windows demande d'autoriser l'app dans le pare-feu : coche **Réseaux privés**.
+  Sous Linux, si un pare-feu est actif, autorise le port du partage (8420) en TCP, et 8420 en UDP pour la recherche depuis un autre PC :
+  par exemple `sudo ufw allow 8420`.
 - Si le QR code ne répond pas, clique sur une autre adresse de la liste (VPN ou carte réseau virtuelle).
 - Après 8 codes faux, un appareil est bloqué une minute.
 - **Nouveau** change le code : les appareils déjà connectés devront saisir le nouveau.
@@ -292,7 +294,7 @@ aucune action n'est possible par le réseau.
 ## Tes données
 
 Tout reste sur ton PC. Réglages, phrase de passe (si « Se souvenir » est coché) et code de partage sont gardés
-en clair dans le profil Windows de l'app. Seules connexions Internet, toutes vers GitHub : les données de la carte et la
+en clair dans le profil de l'app (Windows : `%LOCALAPPDATA%` ; Linux : `~/.local/share/fr.perso.cockpit-telemetrie`). Seules connexions Internet, toutes vers GitHub : les données de la carte et la
 recherche de mise à jour au lancement (désactivable). L'app n'y envoie rien sur toi ; comme tout site, GitHub voit ton adresse IP.
 
 ## Licence
