@@ -166,6 +166,10 @@ Seules ces lignes sont modifiées, et l'original est copié dans `user.cfg.bak` 
 `user.cfg` à son lancement : relance-le s'il tourne déjà. Si Windows refuse l'écriture (jeu installé dans
 `Program Files`), lance l'app une fois avec « Exécuter en tant qu'administrateur » pour appliquer.
 
+**Sous Linux**, l'app cherche le jeu dans les préfixes de LUG Helper, Wine, Lutris, Steam (Proton), Heroic, Bottles et Faugus, dans `~/Games`,
+et sur les disques montés (`/mnt`, `/media`, `/run/media`). Installé ailleurs, choisis-le avec **Parcourir…** : par exemple
+`~/Games/star-citizen/drive_c/Program Files/Roberts Space Industries/StarCitizen/LIVE`.
+
 **À la main :** ajoute ces lignes dans le fichier `user.cfg` du dossier d'installation du jeu (crée-le s'il n'existe pas) :
 
 ```

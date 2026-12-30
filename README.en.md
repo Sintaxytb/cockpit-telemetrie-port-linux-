@@ -166,6 +166,10 @@ Only these lines are changed, and the original is copied to `user.cfg.bak` befor
 `user.cfg` when it starts: restart it if it is already running. If Windows refuses to write (game installed in
 `Program Files`), start the app once with "Run as administrator" to apply.
 
+**On Linux**, the app looks for the game in the prefixes of LUG Helper, Wine, Lutris, Steam (Proton), Heroic, Bottles and Faugus, in `~/Games`,
+and on mounted drives (`/mnt`, `/media`, `/run/media`). If it is installed elsewhere, pick it with **Browse…**, for example
+`~/Games/star-citizen/drive_c/Program Files/Roberts Space Industries/StarCitizen/LIVE`.
+
 **By hand:** add this line to the `user.cfg` file in the game's installation folder (create it if it does not exist):
 
 ```
