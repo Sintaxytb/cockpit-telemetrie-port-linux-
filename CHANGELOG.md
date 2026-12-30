@@ -5,3 +5,4 @@
 - 🔧(backend) build for the host platform instead of always Windows #1
 - ✨(backend) find the game in Wine, Lutris, Steam and other prefixes #1
 - ✨(backend) read the /showlocation position from the Linux clipboard #1
+- 🐛(backend) show the real PC name when sharing from Linux #1

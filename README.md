@@ -278,7 +278,7 @@ Si le code a été changé avec **Nouveau**, il redemande le code.
 
 **Bon à savoir :**
 - Rien à régler dans le jeu, et pas de phrase de passe à recopier sur le second PC.
-- Quand le partage est actif, le PC de jeu donne son nom Windows aux appareils du réseau qui le cherchent, jamais le code ni la télémétrie.
+- Quand le partage est actif, le PC de jeu donne son nom (Windows ou Linux) aux appareils du réseau qui le cherchent, jamais le code ni la télémétrie.
   Partage désactivé, il ne répond pas.
 
 **À savoir :** la licence du SDK demande de garder la télémétrie sur l'appareil du joueur et ses

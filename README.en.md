@@ -277,7 +277,7 @@ If the code was changed with **New**, it asks for the code again.
 
 **Good to know:**
 - Nothing to set in the game, and no passphrase to copy to the second PC.
-- While sharing is on, the gaming PC gives its Windows name to devices on the network that look for it, never the code or the telemetry.
+- While sharing is on, the gaming PC gives its name (Windows or Linux) to devices on the network that look for it, never the code or the telemetry.
   With sharing off, it does not answer.
 
 **Please note:** the SDK license asks you to keep telemetry on the player's device and its local
