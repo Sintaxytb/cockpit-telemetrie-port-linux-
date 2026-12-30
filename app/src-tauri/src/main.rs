@@ -224,10 +224,10 @@ fn game_cfg_write(dir: String, changes: Vec<gamecfg::CfgChange>) -> Result<gamec
 
 // ── Mise à jour automatique ──
 
-/// Version plus récente disponible, sinon rien. Seul l'exe Windows publié se met à jour.
+/// Version plus récente disponible, sinon rien. Seuls les programmes publiés, Windows et Linux, se mettent à jour.
 #[tauri::command]
 async fn maj_check(app: tauri::AppHandle, pending: tauri::State<'_, maj::Pending>) -> Result<Option<String>, String> {
-    if cfg!(any(not(windows), debug_assertions)) {
+    if cfg!(any(not(any(windows, target_os = "linux")), debug_assertions)) {
         return Ok(None);
     }
     let found = maj::check(&app.package_info().version).await?;
@@ -244,7 +244,8 @@ async fn maj_install(app: tauri::AppHandle, pending: tauri::State<'_, maj::Pendi
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let (from, current) = (exe.clone(), app.package_info().version.clone());
     let target = tokio::task::spawn_blocking(move || maj::install(&data, &from, &current, &update.version)).await.map_err(|e| e.to_string())??;
-    *renamed.0.lock().unwrap_or_else(|e| e.into_inner()) = (target != exe).then_some(target);
+    // Linux suit le programme en cours sous son nouveau nom « .ancien » : une relance ordinaire rouvrirait l'ancien.
+    *renamed.0.lock().unwrap_or_else(|e| e.into_inner()) = (cfg!(target_os = "linux") || target != exe).then_some(target);
     Ok(())
 }
 

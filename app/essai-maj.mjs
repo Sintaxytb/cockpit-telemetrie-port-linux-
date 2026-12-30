@@ -1,16 +1,21 @@
-// Essai de bout en bout de la mise à jour automatique, sous Windows, avec le vrai exe et une fausse page de Release.
+// Essai de bout en bout de la mise à jour automatique, sous Windows ou Linux, avec le vrai exe et une fausse page de Release.
+// Sous Linux, il faut un écran (xvfb-run convient) et xdotool, et l'exe du zip s'appelle STARPIT-telemetrie-v99.0.0-linux-x86_64.
 // Lancé par GitHub Actions (« Run workflow », case « Essayer la mise à jour automatique »).
 // Usage : node essai-maj.mjs <ancien exe> <exe 99.0.0> <zip contenant STARPIT-telemetrie-v99.0.0.exe> <version de l'ancien exe>
 // Les deux exe doivent être compilés avec COCKPIT_MAJ_API=http://127.0.0.1:8499/latest.
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [oldExe, newExe, zipPath, OLD_VERSION] = process.argv.slice(2);
 const PORT = 8499;
+const LINUX = process.platform === "linux";
+const packageName = (v) => `STARPIT-telemetrie-v${v}${LINUX ? "-linux-x86_64" : ""}`;
+const EXT = LINUX ? "" : ".exe";
+const ESSAI = `cockpit-essai${EXT}`;
 const sha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const oldSha = sha(oldExe), newSha = sha(newExe), zipSha = sha(zipPath);
@@ -22,14 +27,23 @@ const server = createServer((req, res) => {
   checks++;
   if (answer) res.end(JSON.stringify(answer));
 });
-const release = (tag, digest = zipSha, name = `STARPIT-telemetrie-${tag}.zip`) =>
+const release = (tag, digest = zipSha, name = `${packageName(tag.slice(1))}.zip`) =>
   ({ tag_name: tag, assets: [{ name, browser_download_url: `http://127.0.0.1:${PORT}/zip`, digest: `sha256:${digest}` }] });
 
-let IMAGE = "cockpit-essai.exe";
-const running = () => execFileSync("tasklist", ["/FI", `IMAGENAME eq ${IMAGE}`, "/FO", "CSV", "/NH"], { encoding: "utf8" })
+let IMAGE = ESSAI;
+/** Processus Linux dont le programme porte ce nom ; après la mise à jour, l'ancien s'appelle « .ancien ». */
+const pids = (image) => readdirSync("/proc").filter((p) => {
+  if (!/^\d+$/.test(p)) return false;
+  try { return readlinkSync(`/proc/${p}/exe`).split("/").pop().replace(/ \(deleted\)$/, "") === image; } catch { return false; }
+});
+const running = () => LINUX ? pids(IMAGE).length : execFileSync("tasklist", ["/FI", `IMAGENAME eq ${IMAGE}`, "/FO", "CSV", "/NH"], { encoding: "utf8" })
   .split("\n").filter((l) => l.includes(IMAGE)).length;
-/** Titre de la fenêtre, lu par Windows (dernière colonne de tasklist /V). */
-const title = () => execFileSync("tasklist", ["/V", "/FI", `IMAGENAME eq ${IMAGE}`, "/FO", "CSV", "/NH"], { encoding: "latin1" })
+function kill(image) {
+  if (LINUX) for (const p of pids(image)) process.kill(Number(p));
+  else execFileSync("taskkill", ["/F", "/T", "/IM", image], { stdio: "ignore" });
+}
+/** Titre de la fenêtre, lu par xdotool, ou par Windows (dernière colonne de tasklist /V). */
+const title = () => LINUX ? execFileSync("xdotool", ["search", "--name", "^STARPIT .* v", "getwindowname"], { encoding: "utf8" }).trim() : execFileSync("tasklist", ["/V", "/FI", `IMAGENAME eq ${IMAGE}`, "/FO", "CSV", "/NH"], { encoding: "latin1" })
   .trim().split('","').pop().replace(/"$/, "");
 async function until(test, ms) {
   for (const end = Date.now() + ms; Date.now() < end; await wait(500)) if (test()) return true;
@@ -39,7 +53,7 @@ async function until(test, ms) {
 let failed = 0;
 function expect(what, ok) { console.log(`  ${ok ? "OK   " : "ÉCHEC"} ${what}`); if (!ok) failed++; }
 
-async function scenario(title, response, check, image = "cockpit-essai.exe") {
+async function scenario(title, response, check, image = ESSAI) {
   IMAGE = image;
   console.log(title);
   answer = response; checks = 0; downloads = 0;
@@ -48,7 +62,7 @@ async function scenario(title, response, check, image = "cockpit-essai.exe") {
   copyFileSync(oldExe, exe);
   spawn(exe, [], { detached: true, stdio: "ignore" }).unref();
   await check(exe, dir);
-  for (const im of new Set([image, IMAGE])) try { execFileSync("taskkill", ["/F", "/T", "/IM", im], { stdio: "ignore" }); } catch { /* déjà fermée */ }
+  for (const im of new Set([image, IMAGE])) try { kill(im); } catch { /* déjà fermée */ }
   await until(() => running() === 0, 10000);
 }
 const unchanged = (asked) => async (exe, dir) => {
@@ -79,11 +93,11 @@ await scenario("Téléchargement abîmé", release("v99.0.0", "0".repeat(64)), u
 await scenario("Nouvelle version", release("v99.0.0"), updated);
 /** Exe téléchargé, avec sa version dans le nom : le numéro suit la version et la nouvelle app démarre sous ce nom. */
 const renamed = async (exe, dir) => {
-  IMAGE = "STARPIT-telemetrie-v99.0.0.exe";
+  IMAGE = `${packageName("99.0.0")}${EXT}`;
   await updated(join(dir, IMAGE), dir);
   expect("l'exe au nom périmé a disparu", !existsSync(exe) && readdirSync(dir).sort().join() === `${IMAGE},licences`);
 };
-await scenario("Nouvelle version, exe avec sa version dans le nom", release("v99.0.0"), renamed, `STARPIT-telemetrie-v${OLD_VERSION}.exe`);
+await scenario("Nouvelle version, exe avec sa version dans le nom", release("v99.0.0"), renamed, `${packageName(OLD_VERSION)}${EXT}`);
 await scenario("Release mal numérotée (99.0.1 contenant la 99.0.0)", release("v99.0.1"), unchanged(true));
 
 server.closeAllConnections(); server.close();

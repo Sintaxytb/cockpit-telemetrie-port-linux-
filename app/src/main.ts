@@ -1365,7 +1365,7 @@ function setupGame(): void {
 const MAJ_OFF_KEY = "cockpit.maj.off";
 /** Version installée par la dernière mise à jour, jusqu'à ce que l'app ait bien redémarré dessus. */
 const MAJ_DONE_KEY = "cockpit.maj.installee";
-const MAJ_PAGE = "https://github.com/akulafr/cockpit-telemetrie/releases";
+const MAJ_PAGE = `https://github.com/${IS_LINUX ? "Sintaxytb/cockpit-telemetrie-port-linux-" : "akulafr/cockpit-telemetrie"}/releases`;
 /** Au-delà, l'app est peut-être déjà en cours d'usage : on propose le redémarrage au lieu de l'imposer. */
 const MAJ_AUTO_RESTART_MS = 20_000;
 let touched = false;

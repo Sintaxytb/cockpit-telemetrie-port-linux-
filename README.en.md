@@ -194,6 +194,8 @@ The window title shows the current version (e.g. "STARPIT Telemetry v1.0.2").
 Offline, or if GitHub does not respond, it starts normally and tries again next time.
 To turn this off: on the connection screen, untick "Update the app automatically at launch". The app must be in a
 folder you can write to (Desktop, Documents, etc.), not in `Program Files`.
+On Linux, the app follows the Releases of the [Linux port](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/releases) in the same way; keep it in
+your home folder, not in `/usr` or `/opt`.
 
 **Name of the exe**: the exe you download carries its version, e.g. `STARPIT-telemetrie-v1.0.2.exe`. At each automatic
 update the number follows the new version: a shortcut to the old name has to be redone, and Windows may ask again for firewall

@@ -8,3 +8,4 @@
 - 🐛(backend) show the real PC name when sharing from Linux #1
 - 🚸(frontend) show Linux firewall and path hints in the Linux app #1
 - 💄(frontend) fix the folder list and long paths in WebKitGTK #1
+- ✨(backend) update the Linux app automatically from this repository #1

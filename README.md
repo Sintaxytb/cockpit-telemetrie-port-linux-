@@ -194,6 +194,8 @@ Le titre de la fenêtre indique la version en cours (ex. « STARPIT télémétri
 Hors ligne, ou si GitHub ne répond pas, elle se lance normalement et réessaie la fois suivante.
 Pour désactiver : écran de connexion, décoche « Mettre l'app à jour automatiquement au lancement ». L'app doit être dans un
 dossier où tu peux écrire (Bureau, Documents, etc.), pas dans `Program Files`.
+Sous Linux, l'app suit de la même façon les Releases du [port Linux](https://github.com/Sintaxytb/cockpit-telemetrie-port-linux-/releases) ; range-la dans
+ton dossier personnel, pas dans `/usr` ou `/opt`.
 
 **Nom de l'exe** : l'exe téléchargé porte sa version, ex. `STARPIT-telemetrie-v1.0.2.exe`. À chaque mise à jour
 automatique, le numéro suit la nouvelle version : un raccourci vers l'ancien nom est à refaire, et Windows peut redemander l'autorisation
@@ -323,7 +325,7 @@ le dossier `crates/` par le sien, puis reconstruis.
   Exception : la première Release après la 1.0.1 reçoit aussi `Cockpit-telemetrie.zip`, le nom que cherchent la 1.0.0 et la 1.0.1.
 - **Publier une Release l'envoie à tous les utilisateurs** à leur prochain lancement, dès que le zip est joint. Pour un essai,
   coche « Set as a pre-release » : la mise à jour automatique ignore les préversions.
-- Pour essayer la mise à jour automatique sous Windows : **Actions** > **Run workflow**, case « Essayer la mise à jour automatique »
+- Pour essayer la mise à jour automatique : **Actions** > **Run workflow**, case « Essayer la mise à jour automatique »
   (`app/essai-maj.mjs`, avec une fausse page de Release).
 
 ## Traductions (développeurs)

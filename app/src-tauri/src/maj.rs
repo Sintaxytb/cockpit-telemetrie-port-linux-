@@ -6,6 +6,8 @@
 // d'écraser un exe en cours d'exécution mais accepte de le renommer : l'ancien devient « .ancien » et il est
 // supprimé au lancement suivant. Les textes de licence du zip sont copiés avec l'exe, dans le dossier licences.
 //
+// Sous Linux, c'est le même échange avec STARPIT-telemetrie-vX.Y.Z-linux-x86_64.zip et l'exécutable du même nom.
+//
 // Limite connue : l'empreinte prouve que le fichier est bien celui de la Release, pas qui a publié la Release.
 
 use std::ffi::OsString;
@@ -24,14 +26,29 @@ use crate::lang::tr;
 /// Adresse remplaçable à la compilation seulement, pour l'essai de bout en bout (app/essai-maj.mjs).
 const LATEST: &str = match option_env!("COCKPIT_MAJ_API") {
     Some(url) => url,
-    None => "https://api.github.com/repos/akulafr/cockpit-telemetrie/releases/latest",
+    // Chaque système suit le dépôt qui publie son zip.
+    None if cfg!(windows) => "https://api.github.com/repos/akulafr/cockpit-telemetrie/releases/latest",
+    None => "https://api.github.com/repos/Sintaxytb/cockpit-telemetrie-port-linux-/releases/latest",
 };
 const MAX_SIZE: u64 = 200 * 1024 * 1024;
 
 /// Nom commun du zip de la Release et de l'exe qu'il contient, sans extension.
-/// Le workflow construire-windows.yml les fabrique sous ce nom, et les apps installées les cherchent ainsi : ne pas le changer.
+/// Les workflows construire-windows.yml et construire-linux.yml les fabriquent sous ce nom, et les apps installées les
+/// cherchent ainsi : ne pas le changer.
 fn package_name(version: &str) -> String {
-    format!("STARPIT-telemetrie-v{version}")
+    if cfg!(windows) {
+        format!("STARPIT-telemetrie-v{version}")
+    } else {
+        format!("STARPIT-telemetrie-v{version}-{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+    }
+}
+
+/// Premiers octets d'un programme du système.
+const MAGIC: &[u8] = if cfg!(windows) { b"MZ" } else { b"\x7fELF" };
+
+/// Donne au nouvel exécutable les droits de l'ancien : sous Linux, un fichier écrit n'est pas exécutable d'office.
+fn copy_permissions(from: &Path, to: &Path) -> std::io::Result<()> {
+    if cfg!(windows) { Ok(()) } else { fs::set_permissions(to, fs::metadata(from)?.permissions()) }
 }
 
 #[derive(Deserialize)]
@@ -58,7 +75,7 @@ pub struct Update {
 #[derive(Default)]
 pub struct Pending(pub Mutex<Option<Update>>);
 
-/// Exe mis en place par maj_install, s'il a changé de nom : c'est lui qu'il faut relancer.
+/// Exe mis en place par maj_install, si une relance ordinaire ne le trouverait pas : c'est lui qu'il faut relancer.
 #[derive(Default)]
 pub struct Renamed(pub Mutex<Option<PathBuf>>);
 
@@ -142,7 +159,7 @@ pub fn install(zip_data: &[u8], exe: &Path, current: &Version, new: &str) -> Res
     let dir = exe.parent().ok_or_else(|| tr("dossier de l'app introuvable", "app folder not found"))?;
     let mut zip = zip::ZipArchive::new(Cursor::new(zip_data)).map_err(|e| unreadable(&e))?;
 
-    let exe_name = format!("{}.exe", package_name(new));
+    let exe_name = format!("{}{}", package_name(new), std::env::consts::EXE_SUFFIX);
 
     // Tout est lu en mémoire avant de toucher au disque.
     let mut new_exe = None;
@@ -164,7 +181,7 @@ pub fn install(zip_data: &[u8], exe: &Path, current: &Version, new: &str) -> Res
             }
         }
     }
-    let new_exe = new_exe.filter(|d| d.starts_with(b"MZ")).ok_or_else(|| tr("le zip ne contient pas l'app", "the zip does not contain the app"))?;
+    let new_exe = new_exe.filter(|d| d.starts_with(MAGIC)).ok_or_else(|| tr("le zip ne contient pas l'app", "the zip does not contain the app"))?;
     if licences.is_empty() {
         return Err(tr("le zip ne contient pas les licences", "the zip does not contain the licenses").into());
     }
@@ -182,7 +199,7 @@ pub fn install(zip_data: &[u8], exe: &Path, current: &Version, new: &str) -> Res
     let target = updated_path(exe, current, new);
     let fresh = with_suffix(&target, ".nouveau");
     let old = with_suffix(&target, ".ancien"); // d'après le nouveau nom : c'est le nouvel exe qui le supprimera
-    let swap = fs::write(&fresh, new_exe).and_then(|()| fs::rename(exe, &old)).and_then(|()| {
+    let swap = fs::write(&fresh, new_exe).and_then(|()| copy_permissions(exe, &fresh)).and_then(|()| fs::rename(exe, &old)).and_then(|()| {
         fs::rename(&fresh, &target).inspect_err(|_| {
             let _ = fs::rename(&old, exe);
         })
@@ -230,6 +247,16 @@ mod tests {
         w.finish().unwrap().into_inner()
     }
 
+    /// Contenu d'un faux programme du système.
+    fn app(text: &str) -> Vec<u8> {
+        [MAGIC, text.as_bytes()].concat()
+    }
+
+    /// Nom de l'exécutable dans le zip d'une version.
+    fn exe_name(version: &str) -> String {
+        format!("{}{}", package_name(version), std::env::consts::EXE_SUFFIX)
+    }
+
     fn temp_dir(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("cockpit-maj-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
@@ -241,7 +268,7 @@ mod tests {
     fn only_newer_complete_releases() {
         let cur = Version::new(1, 3, 0);
         let d = Some("sha256:AB");
-        let zip = |v: &str| format!("STARPIT-telemetrie-v{v}.zip");
+        let zip = |v: &str| format!("{}.zip", package_name(v));
         assert_eq!(select(release("v1.10.0", &zip("1.10.0"), d), &cur).unwrap().sha256, "ab");
         assert!(select(release("v1.3.0", &zip("1.3.0"), d), &cur).is_none());
         assert!(select(release("v1.2.0", &zip("1.2.0"), d), &cur).is_none());
@@ -260,10 +287,14 @@ mod tests {
     fn swaps_exe_and_licences() {
         let dir = temp_dir("ok");
         let exe = dir.join("Mon cockpit.exe"); // l'utilisateur a pu renommer l'exe
-        fs::write(&exe, b"MZ ancien").unwrap();
-        let zip = make_zip(&[("STARPIT-telemetrie-v1.4.0.exe", b"MZ nouveau"), ("licences/LICENSE.txt", b"L"), ("licences/../pirate.txt", b"X")]);
+        fs::write(&exe, app("ancien")).unwrap();
+        #[cfg(unix)]
+        fs::set_permissions(&exe, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+        let zip = make_zip(&[(&exe_name("1.4.0"), &app("nouveau")), ("licences/LICENSE.txt", b"L"), ("licences/../pirate.txt", b"X")]);
         assert_eq!(install(&zip, &exe, &Version::new(1, 3, 1), "1.4.0").unwrap(), exe);
-        assert_eq!(fs::read(&exe).unwrap(), b"MZ nouveau");
+        assert_eq!(fs::read(&exe).unwrap(), app("nouveau"));
+        #[cfg(unix)]
+        assert_eq!(std::os::unix::fs::PermissionsExt::mode(&fs::metadata(&exe).unwrap().permissions()) & 0o777, 0o755);
         assert_eq!(fs::read(dir.join("licences/LICENSE.txt")).unwrap(), b"L");
         assert!(!dir.join("pirate.txt").exists());
         cleanup(&exe);
@@ -275,21 +306,21 @@ mod tests {
     fn number_in_the_name_follows_the_version() {
         let dir = temp_dir("nom");
         let cur = Version::parse("1.4.0-essai.1").unwrap();
-        let exe = dir.join("STARPIT-telemetrie-v1.4.0-essai.1.exe");
-        let next = dir.join("STARPIT-telemetrie-v1.4.0.exe");
-        fs::write(&exe, b"MZ ancien").unwrap();
-        let zip = make_zip(&[("STARPIT-telemetrie-v1.4.0.exe", b"MZ nouveau"), ("licences/LICENSE.txt", b"L")]);
+        let exe = dir.join(exe_name("1.4.0-essai.1"));
+        let next = dir.join(exe_name("1.4.0"));
+        fs::write(&exe, app("ancien")).unwrap();
+        let zip = make_zip(&[(&exe_name("1.4.0"), &app("nouveau")), ("licences/LICENSE.txt", b"L")]);
         assert_eq!(install(&zip, &exe, &cur, "1.4.0").unwrap(), next);
-        assert_eq!(fs::read(&next).unwrap(), b"MZ nouveau");
+        assert_eq!(fs::read(&next).unwrap(), app("nouveau"));
         cleanup(&next);
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 2);
 
         // Le nouveau nom est déjà pris (une autre copie de l'app) : elle reste intacte.
-        fs::write(&exe, b"MZ ancien").unwrap();
-        fs::write(&next, b"MZ autre").unwrap();
+        fs::write(&exe, app("ancien")).unwrap();
+        fs::write(&next, app("autre")).unwrap();
         assert_eq!(install(&zip, &exe, &cur, "1.4.0").unwrap(), exe);
-        assert_eq!(fs::read(&next).unwrap(), b"MZ autre");
-        assert_eq!(fs::read(&exe).unwrap(), b"MZ nouveau");
+        assert_eq!(fs::read(&next).unwrap(), app("autre"));
+        assert_eq!(fs::read(&exe).unwrap(), app("nouveau"));
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -297,17 +328,17 @@ mod tests {
     fn bad_zip_leaves_exe_untouched() {
         let dir = temp_dir("ko");
         let exe = dir.join("STARPIT.exe");
-        fs::write(&exe, b"MZ ancien").unwrap();
+        fs::write(&exe, app("ancien")).unwrap();
         for bad in [
             b"pas un zip".to_vec(),
             make_zip(&[("licences/LICENSE.txt", b"L")]),
-            make_zip(&[("STARPIT-telemetrie-v1.4.0.exe", b"<html>"), ("licences/LICENSE.txt", b"L")]),
-            make_zip(&[("STARPIT-telemetrie-v1.4.0.exe", b"MZ nouveau")]),
-            make_zip(&[("STARPIT-telemetrie-v1.3.0.exe", b"MZ autre version"), ("licences/LICENSE.txt", b"L")]),
+            make_zip(&[(&exe_name("1.4.0"), b"<html>"), ("licences/LICENSE.txt", b"L")]),
+            make_zip(&[(&exe_name("1.4.0"), &app("nouveau"))]),
+            make_zip(&[(&exe_name("1.3.0"), &app("autre version")), ("licences/LICENSE.txt", b"L")]),
         ] {
             assert!(install(&bad, &exe, &Version::new(1, 3, 1), "1.4.0").is_err());
         }
-        assert_eq!(fs::read(&exe).unwrap(), b"MZ ancien");
+        assert_eq!(fs::read(&exe).unwrap(), app("ancien"));
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
         fs::remove_dir_all(dir).unwrap();
     }
